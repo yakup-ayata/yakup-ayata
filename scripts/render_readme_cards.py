@@ -176,8 +176,8 @@ def months(c, suffix, days, sample):
     for i, (value, label) in enumerate(stats):
         body += (f'<g class="rise" style="animation-delay:{2.3 + i * .12:.2f}s"><text class="d" x="{i * 282}" y="238" font-size="34" fill="{c["ink"]}">{value}</text>'
                  f'<text x="{i * 282}" y="264" font-size="17" fill="{c["mute"]}">{label}</text></g>')
-    body += f'<text x="0" y="17" font-size="17" fill="{c["mute"]}">{"Örnek veri" if sample else "Aylık katkılar"}</text>'
-    svg("months" + suffix, 846, 274, body, "Aylık katkılar: " + ", ".join(f"{MONTHS[int(k[5:]) - 1]} {n}" for k, n in items))
+    body = f'<text x="0" y="18" font-size="20" class="b" fill="{c["ink"]}">{"Örnek veri" if sample else "Aylık katkılar"}</text><g transform="translate(0 38)">{body}</g>'
+    svg("months" + suffix, 846, 312, body, "Aylık katkılar: " + ", ".join(f"{MONTHS[int(k[5:]) - 1]} {n}" for k, n in items))
 
 
 def tile(i, name, title, bg, ink, items):
