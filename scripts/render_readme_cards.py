@@ -24,7 +24,7 @@ CARDS = ROOT / ("cards-static" if STATIC else "cards")
 
 # ---- Metinler: burayı değiştir, sonra betiği çalıştır ----
 NAME = "Yakup"
-TAGLINE = ["Roketler için gömülü yazılım,", "metinler için yapay zekâ yazıyorum."]
+TAGLINE = ["Gömülü yazılım ve yapay zekâ geliştiriyorum.", "Roket uçuş yazılımı, Türkçe metin analizi, siber güvenlik."]
 SCHOOL = "İstanbul Medipol Üniversitesi, Yönetim Bilişim Sistemleri"
 TILES = [
     ("veri", "Veri", "#1f4bff", "#ffffff", [("Similix", ["Metinlerin anlam", "yakınlığını ölçer"]), ("JARVIS", ["Yapay zekâ asistanı"])]),
@@ -111,7 +111,7 @@ def hero(c, suffix):
 <animateTransform attributeName="gradientTransform" type="translate" values="-300 0;800 0;800 0" keyTimes="0;.3;1" dur="6s" begin="1s" repeatCount="indefinite"/></linearGradient></defs>
 {face}<g class="rise">{name} fill="{c['ink']}">{NAME}</text><g class="anim">{name} fill="url(#s)">{NAME}</text></g></g>"""
     for i, line in enumerate(TAGLINE):
-        body += f'<text class="rise" style="animation-delay:{.15 + i * .12:.2f}s" x="{x}" y="{166 + i * 38}" font-size="29" fill="{c["ink"]}">{line}</text>'
+        body += f'<text class="rise" style="animation-delay:{.15 + i * .12:.2f}s" x="{x}" y="{168 + i * 36}" font-size="{(26 if photo else 30) if i == 0 else 22}" fill="{c["ink"]}">{line}</text>'
     body += f'<text class="rise" style="animation-delay:.55s" x="{x}" y="262" font-size="17" fill="{c["mute"]}">{SCHOOL}</text>'
     svg("hero" + suffix, 846, 274, body, f"{NAME}. {' '.join(TAGLINE)}")
 

@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="./cards/hero-dark.svg"><img src="./cards/hero.svg" width="100%" alt="Yakup. Roketler için gömülü yazılım, metinler için yapay zekâ yazıyorum."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./cards/hero-dark.svg"><img src="./cards/hero.svg" width="100%" alt="Yakup. Gömülü yazılım ve yapay zekâ geliştiriyorum. Roket uçuş yazılımı, Türkçe metin analizi, siber güvenlik."></picture>
 
 <a href="https://yakup-ayata.github.io/yakup-ayata/3d/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./cards/roket-3d-sabit.jpg"><img src="./cards/roket-3d.webp" width="100%" alt="Türkiye üzerinde kademe ayrılması yapan 3D roket. Tıklayınca döndürülebilen 3D sayfa açılır."></picture></a>
 <p align="center">
