@@ -15,3 +15,7 @@
 <a href="https://github.com/yakup-ayata/safe-route-istanbul-deneme"><picture><source media="(prefers-color-scheme: dark)" srcset="./cards/repo-safe-route-dark.svg"><img src="./cards/repo-safe-route.svg" width="100%" alt="Safe Route Istanbul: deprem riskine göre güvenli rota"></picture></a>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./cards/graph-dark.svg"><img src="./cards/graph.svg" width="100%" alt="Günlük katkı grafiği"></picture>
+
+<p align="center">
+<a href="https://www.linkedin.com/in/yakup-ayata-2b44b0337/">LinkedIn</a> · <a href="mailto:yakupayata0@gmail.com">yakupayata0@gmail.com</a> · <a href="https://instagram.com/gokmen_rocket">GÖKMEN Instagram</a>
+</p>
