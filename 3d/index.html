@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Yakup'un roketi, 3D</title>
+<meta name="claude:search" content="Döndürülebilen, yakınlaştırılabilen üç kademeli 3D roket. Kademeler kaydırıcıyla ayrılır, VR gözlükle içine girilir. Altında NASA görüntüsüyle Dünya ve Türkiye var.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<style>
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#02040a;color:#fff;color-scheme:dark;font:16px/1.45 Archivo,Arial,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header{position:fixed;left:24px;top:20px;pointer-events:none;max-width:calc(100% - 48px)}
+h1{margin:0;font-size:clamp(30px,5vw,48px);line-height:1.05;font-weight:800;font-stretch:118%}
+header p{margin:8px 0 0;color:#c4cde6}
+.lab{position:fixed;left:0;top:0;pointer-events:none;padding:8px 12px;color:#11152a;font-size:14px;line-height:1.3;max-width:176px;will-change:transform}
+.lab b{display:block;font-size:17px}.lab span{display:none}.open .lab span{display:block}
+footer{position:fixed;left:0;right:0;bottom:0;padding:28px 24px 18px;background:linear-gradient(transparent,#02040ad9 45%);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+small{order:9;color:#c4cde6;font-size:13px}label{display:flex;gap:12px;align-items:center;flex:1 1 260px;max-width:460px;min-height:44px}
+input{flex:1;min-width:120px;height:44px;accent-color:#ffc91f}
+button{min-height:44px;padding:0 18px;border:0;background:#fff;color:#11152a;font:600 16px Archivo,Arial,sans-serif;cursor:pointer}
+button[aria-pressed=false]{background:#27304d;color:#fff}:focus-visible{outline:3px solid #ffc91f;outline-offset:2px}
+#msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:none}
+@media(max-width:600px){.open .lab span{display:none}header{left:16px}footer{padding-inline:16px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head>
+<body>
+<header><h1>Yakup'un roketi</h1><p>Sürükleyip çevir, yakınlaş, kademeleri ayırıp ikinci motoru ateşle.</p></header>
+<div class="lab" id="l0" style="background:#8ba4ff"><b>Veri</b><span>Similix, JARVIS</span></div>
+<div class="lab" id="l1" style="background:#ff7d45"><b>Roket</b><span>GÖKMEN, uçuş kontrolü, yer istasyonu</span></div>
+<div class="lab" id="l2" style="background:#ffc91f"><b>Güvenlik</b><span>Attack Mutation, sanal laboratuvar</span></div>
+<footer><label for="gap">Kademe ayrılması<input id="gap" type="range" min="0" max="100" value="0"></label>
+<small>Dünya görüntüsü: NASA</small><button id="spin" aria-pressed="true">Dönüş</button><button id="vr" hidden>VR'da aç</button></footer>
+<div id="msg" role="status">Model yükleniyor</div>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const $=i=>document.getElementById(i),msg=$('msg');
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+let spinning=!still.matches;
+try{
+const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.xr.enabled=true;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const S=new T.Scene();S.background=new T.Color(0x02040a);
+const pm=new T.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.03).texture;S.environmentIntensity=.1;
+const cam=new T.PerspectiveCamera(38,1,.05,600);
+const C=new OrbitControls(cam,R.domElement);C.enableDamping=true;C.enablePan=false;C.minDistance=5;C.maxDistance=30;
+const sun=new T.DirectionalLight(0xfff4e8,4.2);sun.position.set(-7,9,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.012;Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:1,far:30});S.add(sun);
+S.add(new T.HemisphereLight(0x10131a,0x6f93c8,.75));
+// yıldızlar
+{const n=2600,p=new Float32Array(n*3),c=new Float32Array(n*3);for(let i=0;i<n;i++){const v=new T.Vector3().randomDirection().multiplyScalar(300);v.toArray(p,i*3);const b=.04+.4*Math.random()**5;c.set([b*.9,b*.95,b],i*3)}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,3));S.add(new T.Points(g,new T.PointsMaterial({size:1.1,sizeAttenuation:false,vertexColors:true})))}
+const noise=`vec3 h3(vec3 p){p=fract(p*vec3(.1031,.103,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);float r=0.;for(int k=0;k<8;k++){vec3 o=vec3(k&1,(k>>1)&1,(k>>2)&1);vec3 w=mix(1.-f,f,o);r+=h3(i+o).x*w.x*w.y*w.z;}return r;}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n3(p);p=p*2.03+7.1;a*=.5;}return s;}`;
+// Dünya: NASA Blue Marble
+const tl=new T.TextureLoader(),tex=async(u,srgb)=>{const t=await tl.loadAsync(u);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.wrapS=T.RepeatWrapping;return t};
+self.createImageBitmap=undefined; // dokular <img> ile yüklensin
+const [day,cloud,g]=await Promise.all([tex('./dunya.jpg',true),tex('./bulut.jpg'),new GLTFLoader().loadAsync('./roket.glb')]);
+const sd=sun.position.clone().normalize(),VS=`varying vec3 n,v;varying vec2 u;void main(){u=uv;n=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);v=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`;
+const earth=new T.Mesh(new T.SphereGeometry(60,160,96),new T.ShaderMaterial({uniforms:{s:{value:sd},d:{value:day},c:{value:cloud},t:{value:0}},vertexShader:VS,
+fragmentShader:`varying vec3 n,v;varying vec2 u;uniform vec3 s;uniform sampler2D d,c;uniform float t;void main(){vec3 N=normalize(n),V=normalize(v);vec3 k=texture2D(d,u).rgb;float w=smoothstep(.0,.12,k.b-k.r*1.05);
+float q=texture2D(c,u+vec2(t*.0004,0.)).r,sh=texture2D(c,u+vec2(t*.0004+.0012,.0008)).r;k*=1.-.45*sh;float l=max(dot(N,s),0.);float sp=pow(max(dot(reflect(-s,N),V),0.),38.)*w*.45*(1.-q);
+vec3 o=mix(k*1.45,vec3(.92),q*.92)*(l*1.25+.012)+vec3(1.,.93,.82)*sp;float f=pow(1.-max(dot(N,V),0.),3.2);gl_FragColor=vec4(mix(o,vec3(.16,.42,.95)*(l*1.2+.03),f*.75),1.);}`}));
+const air=new T.Mesh(new T.SphereGeometry(61.4,160,96),new T.ShaderMaterial({transparent:true,side:T.BackSide,blending:T.AdditiveBlending,depthWrite:false,uniforms:{s:{value:sd}},vertexShader:VS,
+fragmentShader:`varying vec3 n,v;uniform vec3 s;void main(){vec3 N=normalize(n);float f=clamp(-dot(N,normalize(v)),0.,1.);gl_FragColor=vec4(vec3(.13,.4,1.)*pow(f*3.4,2.6)*.7*clamp(dot(N,s)+.25,0.,1.),1.);}`}));
+const world=new T.Group();world.add(earth,air);world.position.set(7,-63,-54);S.add(world);
+{// Türkiye roketin altına gelsin
+ const la=38.5*Math.PI/180,ph=(34+180)*Math.PI/180,p0=new T.Vector3(-Math.cos(ph)*Math.cos(la),Math.sin(la),Math.sin(ph)*Math.cos(la)),n0=new T.Vector3(0,1,0).addScaledVector(p0,-p0.y).normalize(),e0=n0.clone().cross(p0);
+ const o=new T.Vector3(-1.5,2,19).sub(world.position),d=new T.Vector3(.1,-.2,-1).normalize(),b=o.dot(d),h=o.clone().addScaledVector(d,-b-Math.sqrt(b*b-o.lengthSq()+3600)).normalize(),up=new T.Vector3(.05,1,-.4);up.addScaledVector(h,-up.dot(h)).normalize();
+ world.setRotationFromMatrix(new T.Matrix4().makeBasis(up.clone().cross(h),up,h).multiply(new T.Matrix4().makeBasis(e0,n0,p0).transpose()))}
+// roket
+const tilt=new T.Group(),body=new T.Group();tilt.rotation.set(0,.42,-T.MathUtils.degToRad(66),'YXZ');tilt.add(body);S.add(tilt);
+const stage=['g1','g2','g3'].map(n=>g.scene.getObjectByName(n)),glow={};g.scene.position.y=-4.2;body.add(g.scene);
+const crumple=(()=>{const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n),P=Array.from({length:90},()=>[Math.random()*n,Math.random()*n,Math.random()*2-1,Math.random()*2-1]);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){let b=1e9,k=P[0];for(const p of P){let a=Math.abs(p[0]-i),e=Math.abs(p[1]-j);a=Math.min(a,n-a);e=Math.min(e,n-e);const r=a*a+e*e;if(r<b){b=r;k=p}}const o=(j*n+i)*4;im.data[o]=128+k[2]*70;im.data[o+1]=128+k[3]*70;im.data[o+2]=215;im.data[o+3]=255}
+ x.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(5,2);return t})();
+g.scene.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;const m=o.material;m.side=T.DoubleSide;m.shadowSide=T.FrontSide;if(m.map)m.map.anisotropy=16;if(m.name==='foil'){m.normalMap=crumple;m.normalScale.set(1.1,1.1)}if(/^ic/.test(m.name)){m.emissive=new T.Color(0xff9a55);m.emissiveIntensity=0;glow[m.name]=m}});
+const flame=(st,y,L,r0,r1,c,p,pw)=>{const pts=[];for(let k=0;k<=40;k++){const t=k/40;pts.push(new T.Vector2(r0+(r1-r0)*(1-(1-t)**1.7),-L*t))}
+ const m=new T.Mesh(new T.LatheGeometry(pts,64),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{t:{value:0},c:{value:new T.Color(...c)},p:{value:0}},
+ vertexShader:`varying vec3 n,v,o;varying vec2 u;void main(){u=uv;o=position;n=normalize(normalMatrix*normal);vec4 w=modelViewMatrix*vec4(position,1.);v=normalize(-w.xyz);gl_Position=projectionMatrix*w;}`,
+ fragmentShader:`varying vec3 n,v,o;varying vec2 u;uniform float t,p;uniform vec3 c;${noise}void main(){float f=pow(abs(dot(normalize(n),normalize(v))),1.7);gl_FragColor=vec4(c*f*pow(1.-u.y,${pw.toFixed(1)})*(.45+.9*fbm(vec3(o.x*2.5,o.y*.7+t*11.,o.z*2.5)))*p,1.);}`}));
+ m.position.y=y;stage[st].add(m);return {m,p,st}};
+const flames=[flame(0,-1.08,7,.31,1.7,[.5,.58,.9],.2,1.5),flame(0,-1.06,3.2,.29,.42,[1,.58,.32],.9,1.7),flame(0,-1.04,1.3,.24,.1,[1,.8,.58],2,1.7),
+ flame(1,3.92,4.6,.28,1.9,[.4,.56,1],.26,1.6),flame(1,3.92,1.7,.26,.42,[.75,.8,1],1.1,1.8),flame(1,3.93,.7,.2,.06,[1,.9,.8],2,1.7)];
+const lt=(s,y,c)=>{const l=new T.PointLight(c,0,8);l.position.y=y;stage[s].add(l);return l},L1=lt(0,-1.6,0xffa869),L2=lt(1,3.6,0xcfdcff);
+let th=[1,0];
+const comp=new EffectComposer(R);comp.addPass(new RenderPass(S,cam));const bloom=new UnrealBloomPass(new T.Vector2(2,2),.32,.55,1);comp.addPass(bloom);comp.addPass(new OutputPass());
+let want=0,gap=0;
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h);comp.setPixelRatio(R.getPixelRatio());comp.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+size();addEventListener('resize',()=>{if(!R.xr.isPresenting)size()});
+cam.position.set(-1.5,1.4,innerWidth<innerHeight?30:15.5);C.update();
+const labs=[0,1,2].map(i=>$('l'+i)),mid=[2.1,5.9,8.1],P=new T.Vector3(),cs=new T.Clock();let tm=0;
+$('gap').addEventListener('input',e=>want=e.target.value/100);
+$('spin').setAttribute('aria-pressed',spinning);$('spin').onclick=()=>{spinning=!spinning;$('spin').setAttribute('aria-pressed',spinning)};
+still.addEventListener('change',e=>{if(e.matches){spinning=false;$('spin').setAttribute('aria-pressed',false)}});
+R.setAnimationLoop(()=>{const d=Math.min(cs.getDelta(),.05);if(!still.matches)tm+=d;
+ gap+=(want-gap)*(still.matches?1:Math.min(1,d*5));if(spinning)body.rotation.y+=d*.12;
+ stage[0].position.y=-2*gap;stage[1].position.y=.1*gap;stage[2].position.y=1.3*gap;const k=still.matches?1:Math.min(1,d*4);th[0]+=((gap<.06?1:0)-th[0])*k;th[1]+=((gap>.45?1:0)-th[1])*k;
+ flames.forEach(({m,p,st})=>{m.material.uniforms.t.value=tm;m.material.uniforms.p.value=p*th[st]*(1+.05*Math.sin(tm*41+st));m.visible=th[st]>.01});glow.ic1&&(glow.ic1.emissiveIntensity=5*th[0]);glow.ic2&&(glow.ic2.emissiveIntensity=5*th[1]);L1.intensity=14*th[0];L2.intensity=10*th[1];earth.material.uniforms.t.value=tm;
+ document.body.classList.toggle('open',gap>.5);
+ if(R.xr.isPresenting){R.render(S,cam);return}
+ C.update();comp.render();
+ labs.forEach((l,i)=>{P.set(0,mid[i]-4.2+[-2,.1,1.3][i]*gap,0).applyMatrix4(tilt.matrixWorld);P.y+=i===1?-.75:.85;P.project(cam);const x=(P.x+1)/2*innerWidth,y=(1-P.y)/2*innerHeight;
+  l.style.transform=`translate(${Math.max(8,Math.min(innerWidth-l.offsetWidth-8,x-l.offsetWidth/2))}px,${Math.max(90,i===1?y+6:y-l.offsetHeight-6)}px)`});
+});
+msg.remove();
+// VR
+if(navigator.xr?.isSessionSupported){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok)return;const b=$('vr');b.hidden=false;b.onclick=async()=>{try{
+ const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});const keep=tilt.position.clone();
+ tilt.position.set(0,1.5,-9);s.addEventListener('end',()=>{tilt.position.copy(keep);size()});await R.xr.setSession(s)}catch(e){b.textContent='VR açılamadı'}}}).catch(()=>{})}
+}catch(e){console.error(e);msg.textContent='3D görünüm bu tarayıcıda açılamadı.'}
+</script></body></html>

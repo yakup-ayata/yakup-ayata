@@ -1,0 +1,35 @@
+name: README kartlarını çiz
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "assets/**"
+      - "fonts/**"
+      - ".github/workflows/readme-cards.yml"
+
+permissions:
+  contents: write
+
+concurrency: readme-cards
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Veriyi çek ve kartları çiz
+        env:
+          GH_LOGIN: ${{ github.repository_owner }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/render_readme_cards.py --fetch
+      - name: Değişiklik varsa kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cards data
+          git diff --cached --quiet || (git commit -m "README kartlarını güncelle" && git push)
